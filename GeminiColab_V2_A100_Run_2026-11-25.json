@@ -1,0 +1,113 @@
+{
+  "run_id": "20261125T085735Z-2bd0cbf1",
+  "checkpoint": "openai/gpt-oss-120b",
+  "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+  "connection_requested_utc": "2026-11-25T08:22:06+00:00",
+  "approved_minutes": 90,
+  "exported_utc": "2026-11-25T09:04:05.537774+00:00",
+  "requested_accelerator": "A100",
+  "settings": {
+    "total_context": 4096,
+    "generation_limit": 128,
+    "engine_batch_size": 2,
+    "gpu_memory_utilization": 0.94,
+    "temperature": 0,
+    "seed": 0
+  },
+  "hardware": {
+    "status": "passed",
+    "python": "3.13.16",
+    "machine": "x86_64",
+    "os": "Ubuntu 24.04.4 LTS",
+    "runtime_release": "release-colab-external-images_20261118-060058_RC00",
+    "glibc": "2.39",
+    "system_ram_total_gib": 167.05,
+    "system_ram_available_gib": 162.7,
+    "cache_free_gib": 226.91,
+    "nvidia_smi": [
+      "NVIDIA A100-SXM4-80GB, 580.82.07, 81920, 81153, 8.0"
+    ],
+    "preinstalled_pytorch": {
+      "torch": "2.13.0+cu129",
+      "torch_cuda": "12.9",
+      "cuda_available": true,
+      "gpu": "NVIDIA A100-SXM4-80GB",
+      "capability": [
+        8,
+        0
+      ],
+      "free_total_vram_bytes": [
+        84646100992,
+        85094825984
+      ]
+    }
+  },
+  "packages": {
+    "vllm": "0.32.0+cu129",
+    "torch": "2.13.0+cu129",
+    "triton": "3.7.1",
+    "huggingface_hub": "2.4.0",
+    "transformers": "5.19.0",
+    "openai-harmony": "0.0.8",
+    "oss-harmony": "0.0.12",
+    "safetensors": "0.8.0",
+    "uv": "0.13.10"
+  },
+  "kernel_check": {
+    "status": "separate probe omitted; observed backend recorded by the load cell"
+  },
+  "checkpoint_plan": {
+    "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+    "bytes": 65276839171,
+    "file_count": 22,
+    "quantization": "MXFP4",
+    "cache": "/content/geminicolab-v2/hf/hub"
+  },
+  "loaded_model": {
+    "workers": [
+      {
+        "device": "cuda:0",
+        "moe_backends": [
+          "MARLIN"
+        ]
+      }
+    ],
+    "attention": "TRITON_ATTN",
+    "quantization": "mxfp4",
+    "dtype": "bfloat16"
+  },
+  "stage_times_seconds": {
+    "hardware_seconds": 5.78,
+    "download_seconds": 192.44,
+    "load_seconds": 94.56,
+    "smoke_seconds": 4.324
+  },
+  "smoke": {
+    "final_answer": "42",
+    "finish_reason": "stop",
+    "stop_reason": 200002,
+    "generated_tokens": 16,
+    "complete": true,
+    "prompt_tokens": 70,
+    "batch_elapsed_seconds": 4.324,
+    "reasoning_effort": "low",
+    "passed": true
+  },
+  "chat": {
+    "final_answer": "43",
+    "finish_reason": "stop",
+    "stop_reason": 200002,
+    "generated_tokens": 17,
+    "complete": true,
+    "prompt_tokens": 94,
+    "batch_elapsed_seconds": 1.157,
+    "reasoning_effort": "low",
+    "passed": true
+  },
+  "blocker": null,
+  "optional_checks": {
+    "second_turn_ran": true,
+    "batch_ran": false
+  },
+  "compute_units_and_release": "Record from Colab in the walkthrough log after release."
+}
