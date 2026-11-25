@@ -1,3 +1,9 @@
+---
+status: deprecated
+archived_on: 2026-11-25
+superseded_by: ../../GeminiColab_V2_Workstation_Orchestration_Prompt.md
+---
+
 # Project GeminiColab V2
 
 ## Mission

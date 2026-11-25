@@ -1,3 +1,9 @@
+---
+status: deprecated
+archived_on: 2026-11-25
+superseded_by: ../../GeminiColab_V2_Workstation_Gameplan.md
+---
+
 # Second opinions on the workstation integration review
 
 **November 25, 2026**
@@ -16,21 +22,21 @@ Fable also found that the notebook and runtime setup is undefined, and that the 
 
 ## Facts both reviewers confirmed
 
-- **Hardware and software:** A100 SXM4 80 GB, vLLM 0.32.0+cu129, CUDA 12.9 (torch 2.13.0+cu129), and GPT-OSS-120B MXFP4 at revision `b5c939de…`. [Receipt](GeminiColab_V2_A100_Run_2026-11-25.json)
-- **Test results:** smoke `42` and follow-up `43`, both passed. G4 and H100 are still untested. "G4 request received an A100" matches the [run record](GeminiColab_V2_Run_Checklist.md).
+- **Hardware and software:** A100 SXM4 80 GB, vLLM 0.32.0+cu129, CUDA 12.9 (torch 2.13.0+cu129), and GPT-OSS-120B MXFP4 at revision `b5c939de…`. [Receipt](../../GeminiColab_V2_A100_Run_2026-11-25.json)
+- **Test results:** smoke `42` and follow-up `43`, both passed. G4 and H100 are still untested. "G4 request received an A100" matches the [run record](../../GeminiColab_V2_Run_Checklist.md).
 - **References:** the preflight has four steps. All the gameplan section references are correct (§§2–6, §8, and the open questions in §10), and all internal anchors resolve.
 - **Notebook behaviour:** sections 6–8 create `vllm.LLM` in the Python kernel and call `llm.generate` on Harmony-rendered prompts. Nothing has tested tool calling or an HTTP serving path.
-- **Operator workflow:** check 4's wording on disconnecting follows [AGENTS.md](AGENTS.md).
+- **Operator workflow:** check 4's wording on disconnecting follows [AGENTS.md](../../AGENTS.md).
 - **External links (reported by Fable):** all seven return 200. vLLM 0.32.0 lists `openai/gpt-oss-120b` with `--tool-call-parser openai`. The Hugging Face cookbook uses hosted `InferenceClientModel`.
 
 ## Findings both reviewers raised
 
 | # | Finding | Severity | Evidence (verified) |
 | --- | --- | --- | --- |
-| 1 | **Engine limits block agent use.** `TOTAL_CONTEXT = 4096`, `MAX_NEW_TOKENS = 128` and `GPU_MEMORY_UTILIZATION = 0.94` are set in cell 2, with prefix caching off and eager mode on in cell 12. The A100 load left about 7.75 GiB for KV cache. Tool schemas, reasoning, tool history and retrieved excerpts will not fit. The limits are fixed at load time, so the workstation copy needs its own load configuration and its own smoke pass. Neon adds that embeddings must run on the CPU. | High | Notebook cells 2 and 12; [run record](GeminiColab_V2_Run_Checklist.md) line 46 |
+| 1 | **Engine limits block agent use.** `TOTAL_CONTEXT = 4096`, `MAX_NEW_TOKENS = 128` and `GPU_MEMORY_UTILIZATION = 0.94` are set in cell 2, with prefix caching off and eager mode on in cell 12. The A100 load left about 7.75 GiB for KV cache. Tool schemas, reasoning, tool history and retrieved excerpts will not fit. The limits are fixed at load time, so the workstation copy needs its own load configuration and its own smoke pass. Neon adds that embeddings must run on the CPU. | High | Notebook cells 2 and 12; [run record](../../GeminiColab_V2_Run_Checklist.md) line 46 |
 | 2 | **The in-kernel adapter is a custom Harmony bridge, not a thin wrapper.** `finish_result` accepts only return token `200002`, so a tool call that ends in `<\|call\|>` comes back incomplete. It also discards any message with a `recipient`, and `build_prompt` renders no developer message or tool definitions. The doc should also rule out `smolagents.VLLMModel`, which builds a second `LLM` (a second ~66 GiB load) and uses the chat template instead of Harmony. | High | Notebook cell 14 |
-| 3 | **The checklist addition is out of sequence.** The doc confirms the time budget after step 4, but the preflight fixes it in step 1 and cell 2 sets the deadline. "Prepare dependency checks … before requesting paid GPU time" sits in a section the operator reaches only after the GPU is allocated. If the loopback-server path is chosen, the step 3 in-kernel load must be torn down first. | High | [Preflight](GeminiColab_V2_Preflight_Checklist.md) step 1; doc lines 26 and 28 |
-| 4 | **Workstation installs can break the pinned stack.** Installing smolagents, Google clients, PDF, retrieval or MCP packages after the model loads can shift `transformers`, `huggingface-hub`, numpy or pydantic. It can also force a kernel restart that discards the 120B load. | High (Fable) / Medium (Neon) | [Dependency manifest](vLLM_Dependency_Manifest.txt) |
+| 3 | **The checklist addition is out of sequence.** The doc confirms the time budget after step 4, but the preflight fixes it in step 1 and cell 2 sets the deadline. "Prepare dependency checks … before requesting paid GPU time" sits in a section the operator reaches only after the GPU is allocated. If the loopback-server path is chosen, the step 3 in-kernel load must be torn down first. | High | [Preflight](../../GeminiColab_V2_Preflight_Checklist.md) step 1; doc lines 26 and 28 |
+| 4 | **Workstation installs can break the pinned stack.** Installing smolagents, Google clients, PDF, retrieval or MCP packages after the model loads can shift `transformers`, `huggingface-hub`, numpy or pydantic. It can also force a kernel restart that discards the 120B load. | High (Fable) / Medium (Neon) | [Dependency manifest](../../vLLM_Dependency_Manifest.txt) |
 | 5 | **The 37-minute sentence overstates the gate.** The gate covers download (24) + load (7) + smoke (1) + cleanup (5) only. A fresh run budgets 50 minutes plus the wait for an allocation. The first run took about 62 minutes and 5.88 CU. | High (Neon) / Low (Fable) | Notebook cell 2 `STAGE_MINUTES`; preflight line 10 |
 | 6 | **Per-file OAuth is harder in Colab than the doc implies.** For files the operator already has, `drive.file` needs a Google Picker flow with the operator's own Cloud project. `google.colab.auth` grants broad Drive access. The end-to-end assignment's input PDFs would fail unless the doc names an ingestion pattern. | Medium | Gameplan §4 group 03 (line 94) |
 | 7 | **Two tests are missing or untestable.** "Treats instructions in retrieved content as data" has no fixture and no pass condition. The doc also drops the gameplan's test "Reject an overwrite/deletion without actual approval; confirm backups work." | Medium | Gameplan §6 (line 201) |

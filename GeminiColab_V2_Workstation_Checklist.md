@@ -68,6 +68,13 @@ Do not silently bypass any service selected as mandatory for the run:
 
 ## Phase B — Per-run pilot and acceptance gates (NVIDIA A100 80 GB)
 
+### Live GPU session and handoff check
+
+- Select the intended notebook first. Finish applicable Central Processing Unit (CPU) checks and verify uploaded private `GeminiColab_V2_Workstation_Pilot.ipynb` for workstation work, or `GeminiColab_V2_vLLM_Inference.ipynb` for authorized inference.
+- One named chat owns GPU actions and retries until handoff. Save a durable private note (no new receipt schema), referencing only it in shared chat without raw IDs. Optional form (`responsible chat | workload | notebook title, Drive file ID | visible runtime/session ID or unknown | fresh check UTC time | actual GPU model, total memory | model state loaded/not loaded/unknown`).
+- On start, handoff, retry, restart, or apparent stall/loss, match the exact notebook to your note in `Runtime → Manage sessions` (authorized account), skipping idle keepalive loops ([Google Colab limits](https://research.google.com/colaboratory/faq.html#resource-limits)). Run `nvidia-smi --query-gpu=name,memory.total --format=csv` once in that already-connected terminal ([NVIDIA System Management Interface](https://docs.nvidia.com/deploy/nvidia-smi/index.html)) and recheck after allocation. Ignore saved output or menu settings. Replies prove hardware. Model readiness needs existing server readiness and ownership checks.
+- Reuse an active A100 80 GB on the intended notebook for its authorized job, keeping `WS-06` hardware and process checks. Only the designated chat requests and verifies an authorized GPU when none is active or pending. On unanswered probes or unclear ownership/pending status, wait and recheck as unknown without allocating or tearing down. A pilot L4 and inference A100 80 GB block only workstation model work and `WS-06`, leaving inference untouched. Only the operator handles shutdown.
+
 ### `WS-06` — A100 hardware, clean ownership or safe reattach check, and pinned installation
 - **Status:** `NOT_RUN` | **Prerequisites:** `WS-00` (`PASS`), `WS-01` (`PASS`), `WS-02` (`PASS`), plus `WS-03`–`WS-05` (`PASS`) for the default full workstation pilot (or explicit limited-pilot capability manifest recording unavailable services as `BLOCKED`/`NOT_APPLICABLE`)
 - **Observable PASS:** Verify one `NVIDIA A100` 80 GB (`78000`–`83000` MiB total Video Random Access Memory (VRAM), compute capability `8.0`, driver >= `575.51.03`) and adequate system Random Access Memory (RAM) and disk. Inspect GPU VRAM and loopback port ownership:

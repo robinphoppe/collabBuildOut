@@ -1,3 +1,9 @@
+---
+status: deprecated
+archived_on: 2026-11-25
+superseded_by: ../../GeminiColab_V2_Workstation_Gameplan.md
+---
+
 # GeminiColab — A100 agent workstation
 
 **Implementation game plan and Operator handoff | v1.0 | November 25, 2026**
