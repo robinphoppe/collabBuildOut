@@ -31,6 +31,8 @@ Verify external vLLM, `smolagents`, and Google API options against the actual in
 
 ## Execution order and phase transitions
 
+When the operator resumes `WS-09` on a pilot with recorded `WS-00`–`WS-08` passes, start directly at `WS-09`. Carry forward all nine passes. Do not repeat setup, verification gates, or smoke tests from those phases, including after a runtime change. Use only the read-only access checks for the current A100 80 GB and running pinned loopback service. If the target is unavailable, save `WS-09` as `BLOCKED`. [WS-09 resume prompt](GeminiColab_V2_WS09_Resume_Prompt.md)
+
 Follow the ordered gates in [GeminiColab_V2_Workstation_Checklist.md](GeminiColab_V2_Workstation_Checklist.md) and transition between phases only with recorded observed evidence:
 
 1. **Phase A — Build-once preparatory gates on CPU or local (`WS-00`–`WS-05`, no model/GPU):**
