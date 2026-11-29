@@ -43,8 +43,8 @@ Use this notebook for the pinned GPT-OSS 120B MXFP4 inference workstation. The d
 
 1. Match this saved notebook and its actual Colab assignment. Supply `GEMINICOLAB_RUNTIME_SHA256` through the approved private handoff. `review` displays preflight. `reuse` verifies an existing matching server. `prepare` may launch one owned server after preflight and any authorized setup.
 2. Read the detected hardware, selected plan, and estimated memory before setup. Lower-tier assignments stop at the hardware check. The operator controls model shutdown and runtime disconnect.
-3. Supply `GEMINICOLAB_LOOPBACK_BEARER` privately for live serving. Use the current server's value for reuse. For candidate configurations, enable `ALLOW_CANDIDATE_PROFILE` only for an approved validation run. Review cold-start sampling, backend evidence, and both smoke checks before assignment work.
-4. Open the scoped broker workspace and reserve a private journal root for a new assignment. Save its ID in the approved private handoff. Use the same root and workload on a subsequent run. The last cell shows the assignment entry point and a two-stage inference example.
+3. Supply `GEMINICOLAB_LOOPBACK_BEARER` privately for live serving. Use the current server's value for reuse. Use a reviewed serving profile with current hardware and backend evidence.
+4. Follow **Run a document assignment** for the new entry point. It uses the scoped broker and the Drive journal. Keep the notebook and model lifecycle under operator control.
 
 The G4 8,192-token configuration carries forward prior serving evidence. G4 16,384 and 32,768, A100 8,192 and 16,384, and H100 8,192 are validation candidates for this notebook. L4, T4, A100 40 GB, partitioned devices and unreviewed models report a preflight block. Cross-GPU recovery and freshly sampled startup margins need live acceptance.
 """
@@ -168,9 +168,31 @@ if STARTUP_MODE != "review":
 
 
 WORKFLOW_DOC = """
-## Start or resume an assignment
+## Run a document assignment
 
-Use `prepare` or `reuse` and finish the plain and native tool smoke checks above. Open the existing scoped Google workspace with the approved private OAuth grant, `PolicyBroker` folders, and fresh file grants. The caller authorizes the typed journal writer once for the exact `05_memory` folder. Assignment tool writes use the scoped broker and their existing operation-specific approvals.
+Verify the exact saved notebook and permitted hardware before executing live cells. Use `reuse` for the approved owned service. Run the preparation and definition cells through the assignment entry point. The optional smoke cells are below it.
+
+- Build a `DocumentAssignment` with the objective, a tuple of `AssignmentSource` values, a tuple of `AssignmentOutput` values, and a tuple of success checks. Each source supplies an alias, Drive file ID, revision, and parent. The reader supports PDFs, UTF-8 text and Markdown files, and native Google Docs. Each output supplies a stable key, title, MIME type, exact approved `04_outputs` parent, and any exact text that must appear in the artifact. Choose PDF, UTF-8 text, or Markdown. For multiple copies of the same report, put text or Markdown first.
+- Use the approved `open_google_workspace` with the intended account, actual `drive.file` grant, and exact broker configuration. Pass that workspace, the approved checkpoint folder ID, and the separate permission for checkpoint writes to `run_adaptive_assignment`.
+- In `mode="start"`, supply a trusted `save_location` callback. Save and independently read back the journal root and reserved output IDs in the approved private handoff before returning `True`. Keep the location private. If the assignment already has a location, use `mode="resume"` with the original `AssignmentLocation` and assignment. Use Resume after an interrupted write or final response.
+- The broker enforces exact payload approval before each upload. Use existing exact transfer grants or supply a trusted `authorize_upload` callback to verify current approval for the given output, destination and payload digest. Keep payloads and credentials private. Return `True` only for an authorized upload.
+- Capture the returned result in the executing process and check the verified artifacts against the assignment. Keep artifact IDs and revisions in the approved private handoff.
+
+From a transient execution cell, use the real assignment and values from the approved private handoff.
+
+```python
+result = run_adaptive_assignment(
+    assignment, workspace, mode="start", checkpoint_folder=approved_checkpoint_folder,
+    allow_checkpoint_write=checkpoint_write_approved,
+    save_location=save_private_location, authorize_upload=check_upload_approval,
+)
+```
+
+To resume, use `mode="resume"` and `location=original_location` in place of the Start mode and its locator writer.
+
+## Existing stage and demo entry point
+
+Use `prepare` or `reuse` and finish the plain and native tool smoke checks below. Open the existing scoped Google workspace with the approved private OAuth grant, `PolicyBroker` folders, and fresh file grants. The caller authorizes the typed journal writer once for the exact `05_memory` folder. Assignment tool writes use the scoped broker and their existing operation-specific approvals.
 
 - **New assignment.** Call `reserve_assignment_root(workspace, allow_checkpoint_write=True)` and preserve the returned ID privately before initializing. Call `open_adaptive_assignment` with that ID and `create=True` once.
 - **Resume.** Call `open_adaptive_assignment` with the same ID, the original workload digest, and the same ordered stages. It reads the latest valid checkpoint and verifies recorded output references. Call `assignment.advance()` to finish pending work, or pass `max_stages` to pause at a stage boundary. `assignment.checkpoint()` records a manual checkpoint. Each stage records an automatic checkpoint at its start and after verification. Divide long assignments into independently verifiable work units to control how much uncommitted work can be lost.
@@ -192,6 +214,12 @@ def open_adaptive_assignment(workspace, root, workload_sha256, stages, *, create
     if STARTUP_MODE == "review" or not globals().get("ASSIGNMENT_READY"):
         raise WorkstationBlocked("Complete the owned service readiness and startup smoke checks first")
     require_same_service()
+    return _open_adaptive_journal(workspace, root, workload_sha256, stages, create=create,
+                                  allow_checkpoint_write=allow_checkpoint_write)
+
+
+def _open_adaptive_journal(workspace, root, workload_sha256, stages, *, create=False,
+                           allow_checkpoint_write=False):
     if not matches(r"[0-9a-f]{64}", workload_sha256):
         raise WorkstationBlocked("Supply the original workload's SHA-256 digest")
     lowest = STARTUP_MEMORY["lowest"] if STARTUP_MEMORY and not OWNER["reattached"] else None
@@ -232,6 +260,39 @@ def demo_assignment_stages():
 # After a new preflight and both smoke checks, call open_adaptive_assignment with create=False,
 # the same root and digest, and current approved workspace grants. Then call assignment.advance().
 '''
+
+
+def configure_assignment_upload(broker):
+    source = source_of(broker)
+    source = replace_once(
+        source, "def create_blob(self, parent, title, mime_type, raw, *, disposable=False, original=False):",
+        "def create_blob(self, parent, title, mime_type, raw, *, disposable=False, original=False,\n"
+        "                    reserved_id=None, assignment_properties=None):",
+    )
+    source = replace_once(
+        source, "return self._create_verified_blob(parent, title, mime_type, raw, disposable, original)",
+        "return self._create_verified_blob(parent, title, mime_type, raw, disposable, original,\n"
+        "                                          reserved_id=reserved_id, assignment_properties=assignment_properties)",
+    )
+    source = replace_once(
+        source, "def _create_verified_blob(self, parent, title, mime_type, raw, disposable, original):",
+        "def _create_verified_blob(self, parent, title, mime_type, raw, disposable, original, *,\n"
+        "                              reserved_id=None, assignment_properties=None):",
+    )
+    source = replace_once(source, """        result = self.execute(self.drive.files().create(body={'name': title, 'parents': [parent], 'mimeType': mime_type}, media_body=upload, fields=DRIVE_METADATA))
+        grant = self._adopt(result, parent, original=original, disposable=disposable)""", """        body = {'name': title, 'parents': [parent], 'mimeType': mime_type}
+        if reserved_id is not None or assignment_properties is not None:
+            if (not file_id(reserved_id) or type(assignment_properties) is not dict
+                    or assignment_properties.keys() != {'assignmentKey', 'assignmentIntent', 'assignmentSha256'}
+                    or not all(matches(r'[0-9a-f]{64}', value) for value in assignment_properties.values())
+                    or assignment_properties['assignmentSha256'] != digest(raw)):
+                raise WorkstationBlocked('The assignment upload requires its reserved ID and exact intent')
+            body.update(id=reserved_id, appProperties=assignment_properties)
+        result = self.execute(self.drive.files().create(body=body, media_body=upload, fields=DRIVE_METADATA))
+        if reserved_id is not None and result.get('id') != reserved_id:
+            raise WorkstationBlocked('Drive returned a different output ID')
+        grant = self._adopt(result, parent, original=original, disposable=disposable)""")
+    set_source(broker, source)
 
 
 def build():
@@ -313,6 +374,8 @@ def build():
             SMOKE_RESULT["candidate_boundary"] = boundary
         if require_same_service() != workers:''')
     smoke = replace_once(smoke, '        print(SMOKE_RESULT)', '        ASSIGNMENT_READY = SMOKE == "startup"\n        print(SMOKE_RESULT)')
+    readiness = smoke[smoke.index("def require_same_service"):smoke.index("def run_plain_smoke")]
+    smoke = replace_once(smoke, readiness, "")
     set_source(tail[-1], smoke)
     trial_checks = source_of(cold["cells"][11]).split("\n\ndef native_trial", 1)[0]
     trial_checks = trial_checks[trial_checks.index("FACTS ="):]
@@ -321,12 +384,16 @@ def build():
     hardware = (SOURCE / "hardware.py").read_text(encoding="utf-8")
     recovery = (SOURCE / "recovery.py").read_text(encoding="utf-8")
     recovery = replace_once(recovery, "from hardware import WorkstationBlocked\n\n\n", "")
+    assignment = (SOURCE / "assignment.py").read_text(encoding="utf-8")
+    configure_assignment_upload(next(item for item in tail if item["id"] == "scoped-google-broker"))
     notebook["cells"] = [intro, config, cell("code", "adaptive-hardware", hardware), handoff,
                          cell("code", "adaptive-preflight", PREFLIGHT), assets, lock, dependencies, server_doc,
                          server, cell("code", "adaptive-sampling", sampler), cell("code", "adaptive-launch", LAUNCH),
-                         *tail[:-1], cell("code", "adaptive-candidate-smoke", trial_checks), tail[-1],
+                         *tail[:-1], cell("code", "adaptive-owned-service", readiness),
                          cell("markdown", "adaptive-workflow-guide", WORKFLOW_DOC),
-                         cell("code", "adaptive-journal", recovery), cell("code", "adaptive-workflow", WORKFLOW)]
+                         cell("code", "adaptive-journal", recovery), cell("code", "adaptive-workflow", WORKFLOW),
+                         cell("code", "adaptive-document-assignment", assignment),
+                         cell("code", "adaptive-candidate-smoke", trial_checks), tail[-1]]
     for item in notebook["cells"]:
         if item["cell_type"] == "code":
             compile(source_of(item), item["id"], "exec")
