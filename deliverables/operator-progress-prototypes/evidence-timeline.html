@@ -1,0 +1,72 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<main id="colab-timeline" aria-labelledby="ct-title">
+  <style>
+    #colab-timeline {
+      color-scheme: light dark;
+      --surface: light-dark(#faf8ff, #201928);
+      --ink: light-dark(#2b2038, #f6effb);
+      --quiet: light-dark(#594c62, #cfbed9);
+      --line: light-dark(#d7c7e2, #655271);
+      --mark: light-dark(#633a8b, #d9b4fa);
+      --next: light-dark(#874323, #ffc6a3);
+      background: var(--surface);
+      color: var(--ink);
+      max-width: 1010px;
+      margin-inline: auto;
+      padding: clamp(16px, 4vw, 38px);
+      font: 15px/1.5 'Segoe UI', system-ui, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    #colab-timeline :where(h1,h2,h3,p,ol,ul) { margin: 0; }
+    #colab-timeline h1 { font-size: clamp(27px, 5vw, 47px); letter-spacing: -.043em; line-height: 1.1; }
+    #colab-timeline h2 { font-size: 19px; }
+    #colab-timeline h3 { font-size: 15px; }
+    #colab-timeline a { color: var(--mark); text-underline-offset: .2em; }
+    #colab-timeline code { background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; padding: .1em .3em; border-radius: .23em; }
+    #colab-timeline :is(.ct-date,.ct-label,.ct-kicker) { font: 650 11px/1.4 Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; }
+    #colab-timeline .ct-kicker { color: var(--mark); margin-block-end: 8px; padding-inline-end: 75px; }
+    #colab-timeline .ct-deck { color: var(--quiet); margin-block: 9px 22px; }
+    #colab-timeline .ct-layout { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); gap: clamp(22px, 4vw, 42px); }
+    #colab-timeline .ct-track { list-style: none; position: relative; padding: 0 0 0 17px; margin-block-start: 10px; border-inline-start: 1px solid var(--line); }
+    #colab-timeline .ct-track li { position: relative; padding-block: 3px 12px; }
+    #colab-timeline .ct-track li::before { content: ''; position: absolute; inset: 10px auto auto -22px; width: 8px; height: 8px; background: var(--mark); border-radius: 50%; }
+    #colab-timeline .ct-track li:last-child::before { box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--line); }
+    #colab-timeline .ct-date { color: var(--mark); display: block; margin-block-end: 3px; }
+    #colab-timeline .ct-track p { color: var(--quiet); margin-block-start: 3px; }
+    #colab-timeline summary { color: var(--mark); padding-block: 7px; }
+    #colab-timeline .ct-remaining { list-style: none; padding: 0; }
+    #colab-timeline .ct-remaining li { padding-block: 10px; border-block-end: 1px solid var(--line); }
+    #colab-timeline .ct-label { display: block; color: var(--next); margin-block-end: 3px; }
+    #colab-timeline .ct-remaining p { color: var(--quiet); margin-block-start: 3px; }
+    #colab-timeline .ct-remaining .ct-optional { color: var(--mark); }
+    @media (max-width: 640px) { #colab-timeline .ct-layout { grid-template-columns: minmax(0,1fr); } }
+  </style>
+  <header>
+    <p class="ct-kicker">collabBuildOut · Nov 29, 2026</p>
+    <h1 id="ct-title">From first inference to saved progress</h1>
+    <p class="ct-deck">The evidence trail from plain chat to a resumable assignment.</p>
+  </header>
+  <div class="ct-layout">
+    <section aria-labelledby="ct-verified">
+      <h2 id="ct-verified">Milestones and results</h2>
+      <ol class="ct-track">
+        <li><time class="ct-date" datetime="2026-11-25">Nov 25</time><h3>A100 proved text chat</h3><p>Plain <code>42</code> and follow-up <code>43</code> passed. The legacy native tool call ran, but no final answer reached the caller.</p><details><summary>Evidence</summary><p>Repository pilot RCA and evidence index. <a href="codex://threads/01a21461-21c1-7f63-a09a-d2081122b0e5">Verify and run the Colab workstation…</a></p></details></li>
+        <li><time class="ct-date" datetime="2026-11-26">Nov 26</time><h3>G4 passed WS-09–13</h3><p>Named <code>final_answer</code> passed at 8,192 tokens. The pilot verified the policy broker, local tools, scoped Google outputs, checkpoint and redacted receipt.</p><details><summary>Evidence</summary><p>Repository startup evidence index. <a href="codex://threads/01a217b6-f06f-73c3-965a-7450da1feceb">Launch WS-09 resume prompt</a></p></details></li>
+        <li><span class="ct-date">Capacity trials</span><h3>16,384 worked on synthetic tests</h3><p>A100 sampled 19 MiB free while loading. G4’s first run had an unphased 2 MiB minimum. Its warm repeat held at 5,146 MiB. The instrumented G4 cold start is still open.</p><details><summary>Evidence</summary><p><a href="codex://threads/01a22451-e997-7101-b3f8-f6f6098672c3">Execute A100 startup trial</a> · <a href="codex://threads/01a21880-852d-7b51-a906-e51e9b591f07">Earlier G4 trial</a></p></details></li>
+        <li><span class="ct-date">Latest verified</span><h3>Adaptive A100 saved stage 1</h3><p>Fifteen local checks passed before live verification. All three live 8,192-token smoke checks passed. Four journal generations were independently read back with <code>add</code> = 42 and <code>subtract</code> pending.</p><details><summary>Evidence</summary><p><a href="codex://threads/01a2249a-efdc-7703-a2be-f05e245ad939">Review adaptive Colab notebook</a> · <a href="codex://threads/01a224ea-2b7b-7333-9a33-b4ab4ae8ae52">Verify Colab runtime readiness</a></p></details></li>
+      </ol>
+    </section>
+    <section aria-labelledby="ct-remaining-title">
+      <h2 id="ct-remaining-title">What still needs evidence</h2>
+      <ul class="ct-remaining">
+        <li><span class="ct-label">Mandatory · any new live attempt</span><h3>Check the exact notebook and its live profile</h3><p>Measured hardware must clear the A100 80 GB-class floor. Check ownership, pins and smoke results because a previous receipt only describes its own run.</p></li>
+        <li><span class="ct-label">Mandatory · finish the assignment</span><h3>Resume and verify the expected 43 from <code>subtract</code></h3><p>The first run was approved through stage 1. Resume and writes need explicit scope. The pending stage completes the original journal after verified read-back.</p></li>
+        <li><span class="ct-label">Mandatory · claim adaptive recovery</span><h3>Verify a fresh runtime on a different GPU</h3><p>A separately authorized, operator-supplied eligible assignment can show the original root and workload survive the move and completed work is skipped.</p></li>
+        <li><span class="ct-label">Mandatory · original pilot WS-14</span><h3>Restore the earlier pilot’s configuration and outputs</h3><p>The original checklist requires restoring non-secret config and the checkpoint after WS-13 and independently reopening the Markdown, PDF, Doc and Sheet.</p></li>
+        <li><span class="ct-label">Mandatory · promote larger context</span><h3>Measure startup margin and run the exact candidate</h3><p>Near-exhaustion remains unresolved. The G4 32,768 attempt stopped on a hardware mismatch before launch, so there is no functional result for 32,768.</p></li>
+        <li><span class="ct-label ct-optional">Nicety · current 8,192 workflow</span><h3>Extend capacity or tool coverage</h3><p>Repeat A100 or G4 cold-start trials, explore H100 or optional MCP, or benchmark document quality and speed when those results are needed.</p></li>
+      </ul>
+    </section>
+  </div>
+</main>

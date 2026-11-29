@@ -1,0 +1,16 @@
+# WS-14 fresh Colab runtime recovery
+
+Paste into “Complete Colab subtract stage” to verify the evidence for WS-14. Include the live recovery authorization only when you have independently supplied a fresh runtime for the test.
+
+## Paste into Codex
+
+Continue from the verified closeout in “Complete Colab subtract stage.” Follow `AGENTS.md` and the WS-14 criteria in `GeminiColab_V2_Workstation_Checklist.md`. Start with the private `adaptive-stage-two-resume-receipt.json`. The demo finished with `add = 42` carried forward, live `subtract = 43` on the authorized G4, and six verified generations on the original Drive journal. Preserve the completed stages and existing records.
+
+1. **Verify the prerequisites.** Find the approved WS-13 closeout receipt and verify its `PASS`, the saved non-secret configuration in `00_config`, the task checkpoint in `05_memory`, and the recorded references for the Markdown, PDF, Google Doc and Google Sheet in `04_outputs`. Use the existing private handoff or approved Drive path. Report any missing or inaccessible evidence. Carry forward the G4 receipt as evidence of the adaptive synthetic resume.
+2. **Require fresh-runtime evidence for live recovery.** Without the live authorization below and independent evidence of a fresh operator-supplied runtime, stop after the read-only evidence check and report WS-14 as `NOT_RUN`. If authorized, confirm the exact saved notebook and approved revision in Drive and match its live assignment through **Runtime → Manage sessions**. Use the first runtime probe to verify the fingerprint, GPU model and measured memory. Require a full A100 80 GB-class or higher permitted GPU. Compare its fingerprint with prior runtime evidence and verify that prior work directories and staged recovery inputs are absent before starting the restore. Record the freshness evidence privately. I retain control of disconnect, reset and shutdown.
+3. **Restore from Drive inside the verified fresh runtime.** Reacquire credentials through the approved OAuth flow or approved secret store. Verify the current approved account, exact `drive.file` scope and file grants. Restore non-secret configuration and the task checkpoint. Reopen all four prior output artifacts by their recorded IDs and verify their revisions and actual contents against the WS-13 receipt. If the approved adaptive journal is included, restore the same root and workload digest read-only and confirm both results and no pending stages. Leave completed work and Drive artifacts untouched. This run authorizes read-only recovery. Any model work requires its own approval.
+4. **Save the result.** Write and read back a private recovery receipt. Record the source WS-13 receipt, freshness and hardware evidence for any live run, restored checkpoint and verified outputs or the precise unmet requirement. Mark WS-14 `PASS` only after the canonical restoration checks are observed in the verified fresh runtime. Close only the non-model clients you opened.
+
+## Optional live recovery authorization
+
+> I have independently supplied a fresh Colab runtime for the approved notebook identified in my private handoff. I authorize the read-only WS-14 recovery checks above on that runtime.

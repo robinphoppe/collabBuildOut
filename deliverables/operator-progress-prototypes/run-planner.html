@@ -1,0 +1,110 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<main id="colab-planner" aria-labelledby="cp-title">
+  <style>
+    #colab-planner {
+      color-scheme: light dark;
+      --base: light-dark(#eef5f4, #142323);
+      --panel: light-dark(#ffffff, #203333);
+      --ink: light-dark(#173333, #e7f5f0);
+      --planner-secondary: light-dark(#45605d, #b4cbc3);
+      --line: light-dark(#adcbc3, #4b6a61);
+      --selected: light-dark(#20564d, #acdbc9);
+      --selected-ink: light-dark(#fff, #113029);
+      --flag: light-dark(#81421d, #ffc798);
+      max-width: 1030px;
+      margin-inline: auto;
+      background: var(--base);
+      color: var(--ink);
+      font: 15px/1.45 'Segoe UI', system-ui, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    #colab-planner :where(h1,h2,h3,p,ol,ul,fieldset,legend) { margin: 0; }
+    #colab-planner h1 { font-size: clamp(27px, 5vw, 44px); line-height: 1.08; letter-spacing: -.04em; }
+    #colab-planner h2 { font-size: 19px; }
+    #colab-planner h3 { font-size: 15px; }
+    #colab-planner a { color: var(--selected); text-underline-offset: .2em; }
+    #colab-planner code { background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; padding: .1em .3em; border-radius: .23em; }
+    #colab-planner header { padding: clamp(16px, 3.6vw, 30px); border-block-end: 1px solid var(--line); }
+    #colab-planner .cp-kicker, #colab-planner .cp-state, #colab-planner .cp-label { font: 650 11px/1.4 Consolas, monospace; letter-spacing: .055em; text-transform: uppercase; }
+    #colab-planner .cp-kicker { color: var(--planner-secondary); margin-block-end: 8px; padding-inline-end: 75px; }
+    #colab-planner .cp-journal { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-block-start: 15px; }
+    #colab-planner .cp-journal > div { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; }
+    #colab-planner .cp-state { display: block; color: var(--selected); margin-block-end: 4px; }
+    #colab-planner .cp-pending { color: var(--flag); }
+    #colab-planner .cp-context { margin-block-start: 9px; color: var(--planner-secondary); }
+    #colab-planner .cp-mode { min-inline-size: 0; padding: 0; border: 0; }
+    #colab-planner .cp-mode legend { padding: 15px clamp(16px, 3.6vw, 30px) 4px; font-weight: 650; }
+    #colab-planner .cp-choices { display: flex; flex-wrap: wrap; gap: 7px; padding: 4px clamp(16px, 3.6vw, 30px) 15px; }
+    #colab-planner .cp-choice { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; font-weight: 600; }
+    #colab-planner .cp-choice:has(input:checked) { background: var(--selected); color: var(--selected-ink); border-color: var(--selected); }
+    #colab-planner .cp-choice input { accent-color: var(--selected); margin: 0; }
+    #colab-planner .cp-screen { display: none; padding: 17px clamp(16px, 3.6vw, 30px) 21px; background: var(--panel); border-block: 1px solid var(--line); }
+    #colab-planner .cp-mode:has(#cp-resume:checked) #cp-resume-panel,
+    #colab-planner .cp-mode:has(#cp-recovery:checked) #cp-recovery-panel,
+    #colab-planner .cp-mode:has(#cp-capacity:checked) #cp-capacity-panel { display: block; }
+    #colab-planner .cp-screen ul { list-style: none; padding: 0; }
+    #colab-planner .cp-screen li { padding-block: 11px; border-block-end: 1px solid var(--line); }
+    #colab-planner .cp-screen li:last-child { border: 0; padding-block-end: 0; }
+    #colab-planner .cp-label { display: block; margin-block-end: 3px; color: var(--flag); }
+    #colab-planner .cp-nicety { color: var(--selected); }
+    #colab-planner .cp-screen p { margin-block-start: 3px; color: var(--planner-secondary); }
+    #colab-planner details { padding: 7px clamp(16px, 3.6vw, 30px) 15px; }
+    #colab-planner summary { color: var(--selected); padding-block: 7px; }
+    #colab-planner details p { margin-block-start: 5px; }
+    @media (max-width: 430px) { #colab-planner .cp-journal { grid-template-columns: minmax(0,1fr); } }
+    @media (pointer: coarse) { #colab-planner .cp-choice { min-height: 44px; box-sizing: border-box; } }
+  </style>
+  <header>
+    <p class="cp-kicker">collabBuildOut · Nov 29, 2026</p>
+    <h1 id="cp-title">Plan the next run</h1>
+    <div class="cp-journal" aria-label="Original assignment status">
+      <div><span class="cp-state">Verified · stage 1</span><strong><code>add(17, 25)</code> returned 42</strong></div>
+      <div><span class="cp-state cp-pending">Pending · stage 2</span><strong><code>subtract(100, 57)</code> expects 43</strong></div>
+    </div>
+    <p class="cp-context">Four journal generations verified on adaptive A100 at 8,192 tokens. The historical G4 pilot separately passed WS-09–13.</p>
+  </header>
+
+  <fieldset class="cp-mode">
+    <legend>Run objective</legend>
+    <div class="cp-choices">
+      <label class="cp-choice"><input type="radio" name="colab-run-objective" id="cp-resume" aria-controls="cp-resume-panel" checked> <span>Finish assignment</span></label>
+      <label class="cp-choice"><input type="radio" name="colab-run-objective" id="cp-recovery" aria-controls="cp-recovery-panel"> <span>Prove recovery</span></label>
+      <label class="cp-choice"><input type="radio" name="colab-run-objective" id="cp-capacity" aria-controls="cp-capacity-panel"> <span>Extend context</span></label>
+    </div>
+
+    <section id="cp-resume-panel" class="cp-screen" aria-labelledby="cp-resume-title">
+      <h2 id="cp-resume-title">Finish with the supported 8,192-token profile</h2>
+      <ul>
+        <li><span class="cp-label">Mandatory · before live work</span><h3>Verify the notebook, measured GPU and service</h3><p>The current run must meet the A100 80 GB-class floor and use a permitted, owned loopback profile. Readiness checks prove the current service can honor the workload contract.</p></li>
+        <li><span class="cp-label">Mandatory · before a write</span><h3>Get Resume scope and recheck the grant</h3><p>Prior authorization stopped after stage 1. Verify <code>drive.file</code>, the exact journal folder, write scope, original root and unchanged workload before advancing.</p></li>
+        <li><span class="cp-label">Mandatory · to complete this assignment</span><h3>Verify stage 1, run stage 2 and read it back</h3><p>Skip the already verified <code>add</code>. Execute only <code>subtract</code> and verify the durable completion because the second result is still pending.</p></li>
+        <li><span class="cp-label cp-nicety">Nicety · for routine use</span><h3>Explore higher context, new hardware or MCP later</h3><p>They add capability beyond the verified profile this assignment uses.</p></li>
+      </ul>
+    </section>
+
+    <section id="cp-recovery-panel" class="cp-screen" aria-labelledby="cp-recovery-title">
+      <h2 id="cp-recovery-title">Prove fresh-runtime, cross-GPU recovery</h2>
+      <ul>
+        <li><span class="cp-label">Mandatory · to test recovery</span><h3>Use a fresh, operator-supplied eligible GPU</h3><p>Separately authorize Resume on a GPU different from the original A100 and verify the exact notebook, measured assignment, reviewed profile, owned service and smoke checks. The change of runtime and GPU is the recovery condition.</p></li>
+        <li><span class="cp-label">Mandatory · to prove continuity</span><h3>Restore the original root and verify prior work</h3><p>Revalidate scoped access and the unchanged journal, workload digest and stage order. Prove stage 1 is skipped and read back stage 2 when authorized. This demonstrates continuation without replay and can finish the assignment in the same run.</p></li>
+        <li><span class="cp-label">Mandatory · for original pilot WS-14</span><h3>Restore configuration and reopen all four historical outputs</h3><p>The original WS-14 checklist also requires WS-13 closeout, non-secret configuration and checkpoint restoration, plus read-back of the original Markdown, PDF, Doc and Sheet. The arithmetic journal only tests its own workload.</p></li>
+        <li><span class="cp-label cp-nicety">Nicety · beyond the recovery claim</span><h3>Broaden the hardware matrix</h3><p>Live validation of an H100 candidate is useful if support for that profile is desired.</p></li>
+      </ul>
+    </section>
+
+    <section id="cp-capacity-panel" class="cp-screen" aria-labelledby="cp-capacity-title">
+      <h2 id="cp-capacity-title">Qualify a higher-context profile</h2>
+      <ul>
+        <li><span class="cp-label">Mandatory · to claim startup headroom</span><h3>Measure a cold start and judge a defined margin</h3><p>A100 16,384 passed functionally but sampled 19 MiB free during loading. G4’s 2 MiB first reading had no phase and its 5,146 MiB repeat was warm. Instrumented startup coverage and an accepted margin are needed to establish headroom.</p></li>
+        <li><span class="cp-label">Mandatory · to claim 32,768 capacity</span><h3>Verify hardware and run the exact, separately authorized profile</h3><p>The G4 attempt stopped before launch on a hardware mismatch. Measure headroom first, then verify startup, exact token limits and tool completion on the intended GPU. Shorter-profile results cannot demonstrate 32,768-token behavior.</p></li>
+        <li><span class="cp-label cp-nicety">Nicety · for the 8,192 workflow</span><h3>Run those trials when a workload needs the capacity</h3><p>New context limits, throughput, concurrency and document-quality benchmarks are optional for the present assignment.</p></li>
+      </ul>
+    </section>
+  </fieldset>
+
+  <details>
+    <summary>Run evidence and operating guide</summary>
+    <p><a href="codex://threads/01a224ea-2b7b-7333-9a33-b4ab4ae8ae52">Verify Colab runtime readiness</a> · <a href="codex://threads/01a224d4-06bd-7ec1-9400-a59d053ad30d">Draft the connected vLLM operator prompt</a> · <a href="codex://threads/01a22451-e997-7101-b3f8-f6f6098672c3">Execute A100 startup trial</a></p>
+  </details>
+</main>

@@ -1,0 +1,107 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<main id="colab-board" aria-labelledby="cboard-title">
+  <style>
+    #colab-board {
+      color-scheme: light dark;
+      --board: light-dark(#f1f4fa, #171d29);
+      --tile: light-dark(#fff, #232c3d);
+      --ink: light-dark(#172437, #ebf1ff);
+      --quiet: light-dark(#475870, #b6c5db);
+      --line: light-dark(#c8d3e2, #485772);
+      --done: light-dark(#1e624b, #9addc3);
+      --open: light-dark(#894824, #ffd0a8);
+      --optional: light-dark(#424c99, #c4c7ff);
+      margin-inline: auto;
+      max-width: 1080px;
+      padding: clamp(15px, 3vw, 30px);
+      color: var(--ink);
+      background: var(--board);
+      border-radius: 14px;
+      font: 14px/1.5 'Segoe UI', system-ui, sans-serif;
+      overflow-wrap: anywhere;
+    }
+    #colab-board :where(h1,h2,h3,p) { margin: 0; }
+    #colab-board h1 { font-size: clamp(26px,5vw,43px); line-height: 1.1; letter-spacing: -.05em; }
+    #colab-board h2 { font-size: 14px; padding-block-end: 8px; border-block-end: 2px solid currentColor; }
+    #colab-board h3 { font-size: 15px; line-height: 1.35; }
+    #colab-board a { color: var(--optional); text-underline-offset: .2em; }
+    #colab-board code { background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; padding: .1em .3em; border-radius: .23em; }
+    #colab-board .board-kicker { color: var(--quiet); font: 650 11px/1.35 Consolas, monospace; letter-spacing: .09em; text-transform: uppercase; margin-block-end: 8px; padding-inline-end: 75px; }
+    #colab-board .board-next { margin-block: 12px 22px; color: var(--quiet); }
+    #colab-board .board-lanes { display: grid; align-items: start; grid-template-columns: minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr); gap: 13px; }
+    #colab-board .board-lane { display: grid; min-width: 0; gap: 9px; --lane: var(--done); }
+    #colab-board .board-required { --lane: var(--open); }
+    #colab-board .board-optional { --lane: var(--optional); }
+    #colab-board :is(h2, .board-tag) { color: var(--lane); }
+    #colab-board .board-card { min-width: 0; background: var(--tile); padding: 12px; border: 1px solid var(--line); border-radius: 9px; }
+    #colab-board .board-tag { display: block; font: 650 11px/1.35 Consolas, monospace; letter-spacing: .03em; margin-block-end: 4px; }
+    #colab-board .board-card p { color: var(--quiet); margin-block-start: 5px; }
+    #colab-board .board-card summary { color: var(--lane); padding-block: 7px; }
+    #colab-board .board-card details { margin-block-start: 3px; }
+    #colab-board .board-card details p { margin-block-start: 0; }
+    @media (max-width: 690px) { #colab-board .board-lanes { grid-template-columns: minmax(0,1fr); gap: 18px; } }
+  </style>
+  <header>
+    <p class="board-kicker">collabBuildOut · Nov 29, 2026</p>
+    <h1 id="cboard-title">Acceptance board</h1>
+    <p class="board-next">Next assignment action · Resume the saved journal and finish stage 2 after live checks.</p>
+  </header>
+  <div class="board-lanes">
+    <section class="board-lane" aria-labelledby="cboard-done">
+      <h2 id="cboard-done">Verified</h2>
+      <article class="board-card">
+        <span class="board-tag">G4 · WS-09–13</span>
+        <h3>Workstation acceptance</h3>
+        <p>Named completion, local and scoped Google tools, Markdown/PDF/Doc/Sheet outputs and durable receipt read-back passed at 8,192 tokens.</p>
+        <details><summary>Source</summary><p><a href="codex://threads/01a217b6-f06f-73c3-965a-7450da1feceb">Launch WS-09 resume prompt</a></p></details>
+      </article>
+      <article class="board-card">
+        <span class="board-tag">Adaptive A100 · 8,192</span>
+        <h3>Live readiness and stage 1</h3>
+        <p>Plain and native <code>42</code>, exact input boundary, and four persisted journal generations. Stage 1 <code>add</code> completed with 42.</p>
+        <details><summary>Source</summary><p><a href="codex://threads/01a224ea-2b7b-7333-9a33-b4ab4ae8ae52">Verify Colab runtime readiness</a></p></details>
+      </article>
+      <article class="board-card">
+        <span class="board-tag">A100 trial · 16,384</span>
+        <h3>Functional result, tight startup</h3>
+        <p>One-request synthetic checks passed. Sampled loading minimum was 19 MiB for 37 readings across 8.04 s.</p>
+        <details><summary>Source</summary><p><a href="codex://threads/01a22451-e997-7101-b3f8-f6f6098672c3">Execute A100 startup trial</a></p></details>
+      </article>
+    </section>
+    <section class="board-lane board-required" aria-labelledby="cboard-required">
+      <h2 id="cboard-required">Mandatory for the stated outcome</h2>
+      <article class="board-card">
+        <span class="board-tag">Mandatory · any live run</span>
+        <h3>Verify hardware, identity and owner</h3>
+        <p>The exact notebook must have a permitted A100 80 GB-class or higher GPU. Ownership, loopback health and the reviewed profile establish what can run now.</p>
+      </article>
+      <article class="board-card">
+        <span class="board-tag">Mandatory · assignment completion</span>
+        <h3>Finish stage 2 on the original journal</h3>
+        <p><code>subtract(100, 57)</code> still needs execution and durable read-back of the expected 43. Prior approval stopped at stage 1, so verify Resume and write scope, scoped Drive access, journal and saved output first.</p>
+      </article>
+      <article class="board-card">
+        <span class="board-tag">Mandatory · recovery acceptance</span>
+        <h3>Prove adaptive recovery on a different GPU</h3>
+        <p>A fresh operator-supplied runtime with separate authorization must restore the same root and workload, verify existing outputs, and skip completed work. The existing read-back was on the original runtime.</p>
+      </article>
+      <article class="board-card">
+        <span class="board-tag">Mandatory · original pilot WS-14</span>
+        <h3>Restore pilot configuration and outputs</h3>
+        <p>The acceptance checklist requires restoring non-secret config and the checkpoint after WS-13 and reopening the prior Markdown, PDF, Doc and Sheet by ID.</p>
+      </article>
+      <article class="board-card">
+        <span class="board-tag">Mandatory · larger-profile promotion only</span>
+        <h3>Qualify startup margin and exact capacity</h3>
+        <p>The 19 MiB dip leaves A100 headroom unresolved. Establish a margin and measure repeat startup. Validate 32,768 separately before claiming it is ready.</p>
+      </article>
+    </section>
+    <section class="board-lane board-optional" aria-labelledby="cboard-optional">
+      <h2 id="cboard-optional">Niceties</h2>
+      <article class="board-card"><span class="board-tag">Nicety</span><h3>Expand the context envelope</h3><p>Repeat the A100 cold start or pursue a separately scoped G4 trial when there is a need for more than 8,192 tokens.</p></article>
+      <article class="board-card"><span class="board-tag">Nicety</span><h3>Characterize bigger workloads</h3><p>Measure real-document quality, throughput and concurrency before offering those capabilities.</p></article>
+      <article class="board-card"><span class="board-tag">Nicety</span><h3>Broaden hardware and tool options</h3><p>Explore a live H100 profile or optional MCP integrations when there is a concrete use case.</p></article>
+    </section>
+  </div>
+</main>
