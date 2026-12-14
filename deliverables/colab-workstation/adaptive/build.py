@@ -10,6 +10,8 @@ SOURCE = Path(__file__).resolve().parent
 DELIVERABLE = SOURCE.parent
 BASELINE = DELIVERABLE / "GeminiColab_Workstation.ipynb"
 COLD_TRIAL = DELIVERABLE / "GeminiColab_Workstation_A100_16384_Cold_Start.ipynb"
+LOCK_HASHES = DELIVERABLE.parent.parent / "GeminiColab_V2_Workstation_requirements.hashes.txt"
+UV_BOOTSTRAP = "uv==0.13.10 --hash=sha256:7cc9c41b43d583e34c781fd3446405b06e9c5fa2db468ce2a534d353db6429e5"
 OUTPUT = DELIVERABLE / "GeminiColab_Workstation_Adaptive.ipynb"
 
 
@@ -124,10 +126,15 @@ def verify_or_install_pins():
     with TemporaryDirectory(prefix="workstation-lock-") as directory:
         lock = Path(directory) / "reviewed-constraints.txt"
         lock.write_text(LOCKED_REQUIREMENTS, encoding="utf-8")
+        hashes = Path(directory) / "reviewed-hashes.txt"
+        hashes.write_text(LOCKED_HASHES, encoding="utf-8")
+        bootstrap = Path(directory) / "uv-bootstrap.txt"
+        bootstrap.write_text(UV_BOOTSTRAP + "\\n", encoding="utf-8")
         commands = (
-            [sys.executable, "-m", "pip", "install", "--only-binary=:all:", "uv==0.13.10"],
+            [sys.executable, "-m", "pip", "install", "--only-binary=:all:", "--require-hashes",
+             "-r", str(bootstrap)],
             [sys.executable, "-m", "uv", "pip", "install", "--python", sys.executable,
-             "--only-binary", ":all:", "--torch-backend", "cu129", "-r", str(lock)],
+             "--only-binary", ":all:", "--torch-backend", "cu129", "-r", str(lock), "-c", str(hashes)],
         )
         for command in commands:
             try:
@@ -320,7 +327,9 @@ def build():
                           '[sys.executable, "-c", probe, ".".join(map(str, RUN_GPU.capability))]')
     checks = replace_once(checks, 'fingerprint = pin_fingerprint()\n    verify_g4_kernels()',
                           'fingerprint = verify_or_install_pins()\n    verify_profile_kernels()')
-    set_source(dependencies, checks + "\n\n" + dedent(INSTALL))
+    pinned_hashes = (f"LOCKED_HASHES = {LOCK_HASHES.read_text(encoding='utf-8')!r}\n"
+                     f"UV_BOOTSTRAP = {UV_BOOTSTRAP!r}\n")
+    set_source(dependencies, checks + "\n\n" + pinned_hashes + dedent(INSTALL))
 
     serve = replace_once(source_of(server), '"--max-num-seqs", str(MAX_CONCURRENT_REQUESTS), "--gpu-memory-utilization", str(GPU_MEMORY_UTILIZATION),',
                          '"--max-num-seqs", str(MAX_CONCURRENT_REQUESTS), *RUN_PLAN.engine_args,')

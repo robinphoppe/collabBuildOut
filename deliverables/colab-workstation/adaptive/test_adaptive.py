@@ -290,5 +290,31 @@ class NotebookTests(unittest.TestCase):
         host.assert_not_called()
 
 
+class DownloadFingerprintTests(unittest.TestCase):
+    def test_every_pypi_pin_has_a_matching_fingerprint(self):
+        from hash_lock import LOCK, NOT_FROM_PYPI, OUTPUT, pypi_pins
+
+        hashed = {}
+        for line in OUTPUT.read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#"):
+                requirement, *hashes = line.split(" ")
+                self.assertTrue(hashes and all(item.startswith("--hash=sha256:") for item in hashes), line)
+                name, version = requirement.split("==", 1)
+                hashed[name] = version
+        expected = dict(pypi_pins(LOCK.read_text(encoding="utf-8")))
+        self.assertEqual(hashed, expected, "Rerun hash_lock.py after changing the lock")
+        self.assertFalse(NOT_FROM_PYPI & set(hashed))
+
+    def test_installer_checks_fingerprints(self):
+        from build import LOCK_HASHES, UV_BOOTSTRAP
+
+        notebook = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        sources = "\n".join(source_of(item) for item in notebook["cells"])
+        self.assertIn(f"LOCKED_HASHES = {LOCK_HASHES.read_text(encoding='utf-8')!r}", sources)
+        self.assertIn('"--require-hashes",\n             "-r", str(bootstrap)', sources)
+        self.assertIn('"-r", str(lock), "-c", str(hashes)', sources)
+        self.assertTrue(UV_BOOTSTRAP.startswith("uv==0.13.10 --hash=sha256:"))
+
+
 if __name__ == "__main__":
     unittest.main()
